@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio MAS — Física</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#111f33;--line:#243b58;--cyan:#55d6e8;--gold:#ffca68;--muted:#9bb0c9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#1b3856,#08111f 55%);color:#eef6ff;font:15px/1.5 system-ui,Segoe UI,Arial}
+main{max-width:1100px;margin:auto;padding:28px 18px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:0}.sub{color:var(--muted);margin:5px 0 22px}
+.tag{border:1px solid #31516d;border-radius:99px;padding:6px 12px;color:#a9eefa;font-size:.82rem}
+.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}.panel{background:linear-gradient(145deg,#14243a,#0d192a);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 16px 40px #0003}
+.panel h2{font-size:1.05rem;margin:0 0 12px}.stage{width:100%;display:block;border-radius:12px;background:linear-gradient(#0b1728,#101f31)}
+.controls{display:grid;gap:15px}.control label{display:flex;justify-content:space-between;gap:10px;color:#dce9f8;font-size:.92rem}.control output{color:var(--cyan);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--cyan);margin-top:8px}
+select,button{background:#1b304a;color:#edf7ff;border:1px solid #365574;border-radius:10px;padding:10px 12px;font:inherit}
+button{cursor:pointer}button.primary{background:#116276;border-color:#1b91a7}button:hover{filter:brightness(1.15)}
+.buttons{display:flex;gap:8px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:#0b1728;border:1px solid #203851;border-radius:12px;padding:10px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.formula{padding:12px;border-radius:12px;background:#0a1727;border:1px solid #23405a;text-align:center;font-size:1.05rem;margin-top:12px}
+.graph{width:100%;height:auto;background:#0a1727;border-radius:12px;display:block}.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin-top:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--cyan)}.dot.gold{background:var(--gold)}
+.note{color:var(--muted);font-size:.88rem;margin:12px 2px 0}.full{grid-column:1/-1}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.full{grid-column:auto}.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body><main>
+<div class="top"><div><h1>Laboratorio de Movimiento Armónico Simple</h1><p class="sub">Explora cómo cambian la oscilación y su gráfica al modificar sus parámetros.</p></div><span class="tag">FÍSICA · SIMULACIÓN INTERACTIVA</span></div>
+<div class="layout">
+<section class="panel">
+<h2>1. Sistema masa–muelle</h2>
+<svg id="scene" class="stage" viewBox="0 0 700 420" role="img" aria-label="Animación de un muelle vertical con una masa oscilante y su proyección">
+<defs><linearGradient id="metal" x2="1"><stop stop-color="#6e849b"/><stop offset=".5" stop-color="#e0eaf4"/><stop offset="1" stop-color="#71869c"/></linearGradient><radialGradient id="mass"><stop stop-color="#a8f3fa"/><stop offset=".55" stop-color="#35b8cf"/><stop offset="1" stop-color="#12617b"/></radialGradient><filter id="shadow"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<path d="M265 35H435" stroke="url(#metal)" stroke-width="12" stroke-linecap="round"/><path d="M350 47V70" stroke="#9bb0c9" stroke-width="5"/>
+<g id="spring"></g><line x1="350" y1="70" x2="350" y2="360" stroke="#28425e" stroke-dasharray="5 7"/>
+<line x1="115" y1="215" x2="585" y2="215" stroke="#42617e" stroke-dasharray="4 6"/>
+<line x1="350" y1="215" x2="535" y2="215" stroke="#ffca68" stroke-dasharray="5 5" opacity=".8"/>
+<circle id="shadowDot" cx="350" cy="215" r="10" fill="#ffca68"/><path id="projection" d="" stroke="#ffca68" stroke-width="2" stroke-dasharray="4 5"/>
+<ellipse id="massShadow" cx="350" cy="0" rx="38" ry="10" fill="#000" opacity=".35" filter="url(#shadow)"/>
+<circle id="mass" cx="350" cy="215" r="27" fill="url(#mass)" stroke="#baf8ff" stroke-width="2"/>
+<path id="massHighlight" d="M338 204q10 -11 21 -3" fill="none" stroke="#e9ffff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+<text x="365" y="207" fill="#ffca68" font-size="13">Equilibrio</text><text x="365" y="85" fill="#9bb0c9" font-size="12">Soporte fijo</text>
+<text x="125" y="198" fill="#9bb0c9" font-size="12">Eje de proyección</text><text x="350" y="395" text-anchor="middle" fill="#9bb0c9" font-size="13">La masa oscila alrededor de la posición de equilibrio</text>
+</svg>
+<div class="stats">
+<div class="stat"><small>Posición x</small><strong id="pos">0,00 m</strong></div><div class="stat"><small>Velocidad</small><strong id="vel">0,00 m/s</strong></div><div class="stat"><small>Aceleración</small><strong id="acc">0,00 m/s²</strong></div>
+</div>
+<p class="note">La esfera representa la masa; la línea dorada muestra su proyección sobre el eje. La animación es un modelo ideal sin rozamiento.</p>
+</section>
+<aside class="panel"><h2>2. Ajusta el movimiento</h2><div class="controls">
+<div class="control"><label for="amp">Amplitud <output id="ampVal">0,80 m</output></label><input id="amp" type="range" min=".2" max="1.2" step=".05" value=".8"></div>
+<div class="control"><label for="freq">Frecuencia <output id="freqVal">0,50 Hz</output></label><input id="freq" type="range" min=".2" max="2" step=".05" value=".5"></div>
+<div class="control"><label for="phase">Fase inicial <output id="phaseVal">0°</output></label><input id="phase" type="range" min="0" max="360" step="15" value="0"></div>
+<div class="control"><label for="view">Proyección de la oscilación</label><select id="view"><option value="vertical">Movimiento vertical (muelle)</option><option value="horizontal">Proyección horizontal</option><option value="circle">Fase sobre circunferencia</option></select></div>
+<div class="buttons"><button class="primary" id="toggle">Ⅱ Pausar</button><button id="reset">↺ Reiniciar</button><button id="slow">×0,5</button><button id="normal">×1</button><button id="fast">×2</button></div>
+</div>
+<div class="formula">x(t)=A cos(2π f t + φ)</div>
+<div class="stats"><div class="stat"><small>Período T</small><strong id="period">2,00 s</strong></div><div class="stat"><small>Frecuencia f</small><strong id="freqStat">0,50 Hz</strong></div><div class="stat"><small>Pulsación ω</small><strong id="omega">3,14 rad/s</strong></div></div>
+<p class="note">Al aumentar la frecuencia, la masa completa más oscilaciones por segundo. La fase inicial cambia desde qué punto comienza el movimiento.</p>
+</aside>
+<section class="panel full"><h2>3. Gráfica posición–tiempo</h2>
+<svg id="plot" class="graph" viewBox="0 0 800 300" role="img" aria-label="Gráfica de posición respecto al tiempo"><g id="grid"></g><path id="curve" fill="none" stroke="#55d6e8" stroke-width="3"/><line id="cursor" x1="60" x2="60" y1="20" y2="250" stroke="#ffca68" stroke-width="2" stroke-dasharray="5 5"/><circle id="current" r="5" fill="#ffca68"/><text x="400" y="290" text-anchor="middle" fill="#b4c6da" font-size="13">Tiempo (s)</text><text x="17" y="145" text-anchor="middle" fill="#b4c6da" font-size="13" transform="rotate(-90 17 145)">Posición (m)</text></svg>
+<div class="legend"><span><i class="dot"></i>Posición x(t)</span><span><i class="dot gold"></i>Instante actual</span></div>
+<p class="note">La curva representa una función sinusoidal. En el modelo ideal, la aceleración siempre apunta hacia el equilibrio: a = −ω²x.</p>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let t=0,last=performance.now(),running=true,speed=1;
+const A=() => +$('amp').value, f=()=> +$('freq').value, phi=()=> +$('phase').value*Math.PI/180, w=()=>2*Math.PI*f();
+const fmt=(n,d=2)=>n.toFixed(d).replace('.',',');
+function drawSpring(y){
+ const top=70,bottom=y-28,turns=12,amp=17,step=(bottom-top)/(turns*2),pts=[`350,${top}`];
+ for(let i=1;i<turns*2;i++)pts.push(`${350+(i%2?amp:-amp)},${top+i*step}`);
+ pts.push(`350,${bottom}`);
+ $('spring').innerHTML=`<polyline points="${pts.join(' ')}" fill="none" stroke="url(#metal)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function drawPlot(){
+ const left=60,right=780,top=20,bottom=250,width=right-left,height=bottom-top,range=1.35;
+ let grid='';
+ for(let i=0;i<=4;i++){let y=top+i*height/4;grid+=`<line x1="${left}" x2="${right}" y1="${y}" y2="${y}" stroke="#243b58"/><text x="49" y="${y+4}" text-anchor="end" fill="#9bb0c9" font-size="11">${fmt(range-i*range/2,1)}</text>`}
+ for(let i=0;i<=4;i++){let x=left+i*width/4;grid+=`<line x1="${x}" x2="${x}" y1="${top}" y2="${bottom}" stroke="#20354d"/><text x="${x}" y="269" text-anchor="middle" fill="#9bb0c9" font-size="11">${fmt(i*2/f(),1)}</text>`}
+ $('grid').innerHTML=grid;
+ let d='';for(let i=0;i<=400;i++){let tt=i/400*8/f(),x=A()*Math.cos(w()*tt+phi()),px=left+i/400*width,py=top+(range-x)/(2*range)*height;d+=(i?'L':'M')+px.toFixed(2)+','+py.toFixed(2)}
+ $('curve').setAttribute('d',d);
+ const tx=((t%(8/f()))/(8/f()))*width+left,xx=A()*Math.cos(w()*t+phi()),yy=top+(range-xx)/(2*range)*height;
+ $('cursor').setAttribute('x1',tx);$('cursor').setAttribute('x2',tx);$('current').setAttribute('cx',tx);$('current').setAttribute('cy',yy);
+}
+function update(){
+ const om=w(),ang=om*t+phi(),x=A()*Math.cos(ang),v=-A()*om*Math.sin(ang),acc=-om*om*x;
+ const y=215-x*115;
+ $('mass').setAttribute('cy',y);$('massHighlight').setAttribute('transform',`translate(0 ${y-215})`);$('massShadow').setAttribute('cy',y+36);
+ drawSpring(y);
+ const mode=$('view').value;let sx=350,sy=215;
+ if(mode==='horizontal'){sx=350+x*155;sy=215;$('mass').setAttribute('cx',sx);$('massHighlight').setAttribute('transform',`translate(${sx-350} ${y-215})`);$('massShadow').setAttribute('cx',sx);$('massShadow').setAttribute('cy',y+36)}
+ else{$('mass').setAttribute('cx',350);$('massShadow').setAttribute('cx',350)}
+ if(mode==='circle'){const cx=350+x*110,cy=215-A()*Math.sin(ang)*110;$('shadowDot').setAttribute('cx',cx);$('shadowDot').setAttribute('cy',cy);$('projection').setAttribute('d',`M350 215 L${cx} ${cy}`)}
+ else{$('shadowDot').setAttribute('cx',mode==='horizontal'?sx:350);$('shadowDot').setAttribute('cy',mode==='horizontal'?215:y);$('projection').setAttribute('d',mode==='horizontal'?`M350 215 L${sx} 215`:`M350 215 L350 ${y}`)}
+ $('pos').textContent=fmt(x)+' m';$('vel').textContent=fmt(v)+' m/s';$('acc').textContent=fmt(acc)+' m/s²';
+ $('period').textContent=fmt(1/f())+' s';$('freqStat').textContent=fmt(f())+' Hz';$('omega').textContent=fmt(om)+' rad/s';
+ $('ampVal').textContent=fmt(A())+' m';$('freqVal').textContent=fmt(f())+' Hz';$('phaseVal').textContent=$('phase').value+'°';
+ drawPlot();
+}
+function frame(now){let dt=Math.min((now-last)/1000,.05);last=now;if(running)t+=dt*speed;update();requestAnimationFrame(frame)}
+['amp','freq','phase','view'].forEach(id=>$(id).addEventListener('input',update));
+$('toggle').onclick=()=>{running=!running;$('toggle').textContent=running?'Ⅱ Pausar':'▶ Reanudar'};
+$('reset').onclick=()=>{t=0;running=true;$('toggle').textContent='Ⅱ Pausar';update()};
+$('slow').onclick=()=>speed=.5;$('normal').onclick=()=>speed=1;$('fast').onclick=()=>speed=2;
+update();requestAnimationFrame(frame);
+</script></body></html>
